@@ -29,6 +29,8 @@ module.exports = {
 
   // Database
   db: {
+    dialect: process.env.DB_DIALECT || 'mysql',
+    storage: process.env.DB_STORAGE || './database.sqlite',
     host: process.env.MYSQL_HOST || (hasMysqlEnv ? 'db' : firstDefined(process.env.DB_HOST, 'localhost')),
     port: parseInt(firstDefined(process.env.MYSQL_PORT, process.env.DB_PORT) || '3306', 10),
     name: hasMysqlEnv
@@ -94,4 +96,7 @@ module.exports = {
     defaultSize: parseInt(process.env.DEFAULT_PAGE_SIZE || '10', 10),
     maxSize: parseInt(process.env.MAX_PAGE_SIZE || '100', 10),
   },
+
+  // Environment flags
+  SKIP_DB: process.env.SKIP_DB === 'true' || process.env.SKIP_DB === '1',
 };

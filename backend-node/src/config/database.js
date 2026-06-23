@@ -4,42 +4,65 @@ const bcrypt = require('bcryptjs');
 const config = require('./env');
 const logger = require('../utils/logger');
 
-const sequelize = new Sequelize(
-  config.db.name,
-  config.db.username,
-  config.db.password,
-  {
-    host: config.db.host,
-    port: config.db.port,
-    dialect: 'mysql',
-    pool: config.db.pool,
-    logging: config.NODE_ENV === 'development'
-      ? (msg) => logger.debug(msg)
-      : false,
-    define: {
-      underscored: false,
-      timestamps: true,
-      createdAt: 'createdAt',
-      updatedAt: 'updatedAt',
-    },
-    dialectOptions: {
-      // Note: useSSL and allowPublicKeyRetrieval are not valid mysql2 options
-      // Use ssl object if SSL is needed:
-      // ssl: { rejectUnauthorized: false }
-      connectTimeout: 30000,
-    },
-    timezone: '+00:00',
-  }
-);
+const isSqlite = config.db.dialect === 'sqlite';
+
+const sequelize = isSqlite
+  ? new Sequelize({
+      dialect: 'sqlite',
+      storage: config.db.storage || './database.sqlite',
+      logging: config.NODE_ENV === 'development'
+        ? (msg) => logger.debug(msg)
+        : false,
+      define: {
+        underscored: false,
+        timestamps: true,
+        createdAt: 'createdAt',
+        updatedAt: 'updatedAt',
+      },
+    })
+  : new Sequelize(
+      config.db.name,
+      config.db.username,
+      config.db.password,
+      {
+        host: config.db.host,
+        port: config.db.port,
+        dialect: 'mysql',
+        pool: config.db.pool,
+        logging: config.NODE_ENV === 'development'
+          ? (msg) => logger.debug(msg)
+          : false,
+        define: {
+          underscored: false,
+          timestamps: true,
+          createdAt: 'createdAt',
+          updatedAt: 'updatedAt',
+        },
+        dialectOptions: {
+          // Note: useSSL and allowPublicKeyRetrieval are not valid mysql2 options
+          // Use ssl object if SSL is needed:
+          // ssl: { rejectUnauthorized: false }
+          connectTimeout: 30000,
+        },
+        timezone: '+00:00',
+      }
+    );
 
 /**
  * Test and authenticate the database connection.
  */
 async function connectDatabase() {
   try {
-    await ensureDatabaseExists();
+    if (config.SKIP_DB) {
+      logger.warn('⚠️ SKIP_DB enabled — skipping database initialization and seeding');
+      return sequelize;
+    }
+
+    if (!isSqlite) {
+      await ensureDatabaseExists();
+    }
     await sequelize.authenticate();
-    logger.info(`✅ Database connected: ${config.db.host}:${config.db.port}/${config.db.name}`);
+    logger.info(`✅ Database connected: ${isSqlite ? 'SQLite (' + (config.db.storage || './database.sqlite') + ')' : `${config.db.host}:${config.db.port}/${config.db.name}`}`);
 
     const models = require('../models');
     await sequelize.sync();
@@ -53,6 +76,10 @@ async function connectDatabase() {
     return sequelize;
   } catch (error) {
     logger.error(`❌ Database connection failed: ${error.message}`);
+    if (config.SKIP_DB) {
+      logger.warn('⚠️ SKIP_DB was enabled, continuing without database');
+      return sequelize;
+    }
     process.exit(1);
   }
 }

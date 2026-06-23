@@ -144,12 +144,15 @@ app.use(errorHandler);
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 async function bootstrap() {
   try {
-    // Connect to DB
-    await connectDatabase();
+    if (!config.SKIP_DB) {
+      await connectDatabase();
 
-    // Start scheduled jobs
-    require('./src/scheduler');
-    logger.info('📅 Background schedulers started');
+      // Start scheduled jobs
+      require('./src/scheduler');
+      logger.info('📅 Background schedulers started');
+    } else {
+      logger.warn('⚠️ SKIP_DB enabled — running without database-backed features');
+    }
 
     // Start HTTP server
     const PORT = config.PORT || 8080;

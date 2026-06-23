@@ -216,7 +216,7 @@ async function seedEnterpriseData() {
     for (let i = 0; i < 75; i++) {
       const asset = assets[i % assets.length];
       const emp = employees[(i + 5) % employees.length];
-      const allocatedDate = new Date(asset.purchaseDate.getTime() + (10 * 24 * 60 * 60 * 1000));
+      const allocatedDate = new Date(new Date(asset.purchaseDate).getTime() + (10 * 24 * 60 * 60 * 1000));
       const expectedReturn = new Date(allocatedDate.getTime() + (90 * 24 * 60 * 60 * 1000));
       const actualReturn = new Date(expectedReturn.getTime() - (5 * 24 * 60 * 60 * 1000));
 
@@ -239,7 +239,7 @@ async function seedEnterpriseData() {
       const asset = assets[i];
       if (asset.status === 'ASSIGNED') {
         const emp = employees[i % employees.length];
-        const allocatedDate = new Date(asset.purchaseDate.getTime() + (15 * 24 * 60 * 60 * 1000));
+        const allocatedDate = new Date(new Date(asset.purchaseDate).getTime() + (15 * 24 * 60 * 60 * 1000));
         const expectedReturn = new Date(allocatedDate.getTime() + (365 * 24 * 60 * 60 * 1000));
 
         allocationsData.push({
@@ -262,7 +262,7 @@ async function seedEnterpriseData() {
       for (let i = 0; i < diff; i++) {
         const asset = assets[(i * 3) % assets.length];
         const emp = employees[(i * 2) % employees.length];
-        const allocatedDate = new Date(asset.purchaseDate.getTime() + (5 * 24 * 60 * 60 * 1000));
+        const allocatedDate = new Date(new Date(asset.purchaseDate).getTime() + (5 * 24 * 60 * 60 * 1000));
         const expectedReturn = new Date(allocatedDate.getTime() + (60 * 24 * 60 * 60 * 1000));
         const actualReturn = new Date(expectedReturn.getTime());
 
@@ -296,7 +296,7 @@ async function seedEnterpriseData() {
     for (let i = 0; i < 50; i++) {
       const asset = assets[i % assets.length];
       const status = i % 5 === 0 ? 'PENDING' : (i % 8 === 0 ? 'ONGOING' : 'COMPLETED');
-      const startDate = new Date(asset.purchaseDate.getTime() + (45 * 24 * 60 * 60 * 1000));
+      const startDate = new Date(new Date(asset.purchaseDate).getTime() + (45 * 24 * 60 * 60 * 1000));
       const nextDueDate = status === 'COMPLETED' ? new Date(startDate.getTime() + (180 * 24 * 60 * 60 * 1000)) : null;
 
       maintenanceData.push({
@@ -317,7 +317,7 @@ async function seedEnterpriseData() {
     const warrantyData = [];
     for (let i = 0; i < 50; i++) {
       const asset = assets[(i * 2) % assets.length];
-      const expiry = new Date(asset.purchaseDate.getTime() + (365 * 24 * 60 * 60 * 1000));
+      const expiry = new Date(new Date(asset.purchaseDate).getTime() + (365 * 24 * 60 * 60 * 1000));
       const vendor = vendors[i % vendors.length];
       const types = ['MANUFACTURER', 'EXTENDED', 'THIRD_PARTY', 'ON_SITE', 'COMPREHENSIVE'];
 
@@ -364,7 +364,7 @@ async function seedEnterpriseData() {
         toLocation: `Office Floor ${1 + ((i + 1) % 4)}, Room ${20 + (i % 10)}`,
         fromDepartmentId: depFrom.id,
         toDepartmentId: depTo.id,
-        movementDate: new Date(asset.purchaseDate.getTime() + (30 * 24 * 60 * 60 * 1000)),
+        movementDate: new Date(new Date(asset.purchaseDate).getTime() + (30 * 24 * 60 * 60 * 1000)),
         moved_by_id: adminId
       });
     }
